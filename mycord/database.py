@@ -161,21 +161,23 @@ class DB:
             conn.close()
 
 
-    def fetchall(self, table):
+    def fetchall(self, table, condition=None, values=()):
         conn = self._get_connection(table)
 
         try:
             cursor = conn.cursor()
 
-            cursor.execute(
-                f"SELECT * FROM {table}"
-            )
+            query = f"SELECT * FROM {table}"
+
+            if condition:
+                query += f" WHERE {condition}"
+
+            cursor.execute(query, values)
 
             return cursor.fetchall()
 
         finally:
             conn.close()
-
 
     def update(self, table, set_values, condition, values):
         conn = self._get_connection(table)
